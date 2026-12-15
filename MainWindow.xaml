@@ -781,6 +781,16 @@
             <StackPanel Margin="32,0,32,28">
               <TextBlock Text="Red y ping" Style="{StaticResource H1}"/>
               <TextBlock Text="Mide tu conexión en vivo, encuentra la región y el DNS más rápidos para ti y quita los frenos de red de Windows." Style="{StaticResource Cap}" Margin="0,4,0,0"/>
+              <Border x:Name="NetWarn" Visibility="Collapsed" Background="#2A1E0C" BorderBrush="#5A4012" BorderThickness="1" CornerRadius="10" Padding="16,12" Margin="0,16,0,0">
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition/>
+                  </Grid.ColumnDefinitions>
+                  <TextBlock Text="&#xE7BA;" FontFamily="{StaticResource Icons}" Foreground="{StaticResource Warn}" FontSize="16" VerticalAlignment="Top" Margin="0,1,12,0"/>
+                  <TextBlock x:Name="NetWarnText" Grid.Column="1" TextWrapping="Wrap" FontSize="12.5"/>
+                </Grid>
+              </Border>
               <Border Style="{StaticResource CardB}" Margin="0,18,0,0">
                 <StackPanel>
                   <Grid>

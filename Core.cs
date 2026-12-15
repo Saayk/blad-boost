@@ -394,6 +394,62 @@ namespace GameBoost
             Sys.Run("gpupdate", "/target:computer /force");
         }
 
+        // ---- Ahorro de energía del adaptador Ethernet (EEE, Green Ethernet...): apaga partes de la tarjeta
+        // entre paquetes y provoca microcortes y picos de ping. Solo se tocan adaptadores Ethernet físicos.
+        const string NicClass = @"SYSTEM\CurrentControlSet\Control\Class\{4d36e972-e325-11ce-bfc1-08002be10318}";
+        static readonly string[] NicPowerVals = { "*EEE", "EEELinkAdvertisement", "EnableGreenEthernet", "PowerSavingMode", "ULPMode", "AdvancedEEE" };
+
+        static List<string> EthernetNicKeys()
+        {
+            var res = new List<string>();
+            using (var k = Sys.LM.OpenSubKey(NicClass))
+            {
+                if (k == null) return res;
+                foreach (var n in k.GetSubKeyNames())
+                {
+                    if (n.Length != 4) continue;
+                    try
+                    {
+                        using (var s = k.OpenSubKey(n))
+                        {
+                            if (s == null) continue;
+                            object ifType = s.GetValue("*IfType"), media = s.GetValue("*PhysicalMediaType");
+                            bool ethernet = ifType != null && ifType.ToString() == "6" && (media == null || media.ToString() == "14");
+                            if (ethernet && NicPowerVals.Any(v => s.GetValue(v) is string)) res.Add(NicClass + "\\" + n);
+                        }
+                    }
+                    catch { }
+                }
+            }
+            return res;
+        }
+
+        static bool NicPowerOff()
+        {
+            foreach (var p in EthernetNicKeys())
+                foreach (var v in NicPowerVals)
+                {
+                    if (v == "AdvancedEEE") continue;
+                    var cur = Sys.Sz(Sys.LM, p, v);
+                    if (cur != null && cur != "0") return false;
+                }
+            return true; // sin adaptador Ethernet compatible no hay nada que ajustar
+        }
+
+        static void NicPower(bool off)
+        {
+            foreach (var p in EthernetNicKeys())
+                foreach (var v in NicPowerVals)
+                {
+                    var cur = Sys.Sz(Sys.LM, p, v);
+                    if (cur == null) continue;
+                    if (off) { if (cur != "0") Sys.SetSz(Sys.LM, p, v, "0"); }
+                    else if (v != "AdvancedEEE" && cur != "1") Sys.SetSz(Sys.LM, p, v, "1");
+                }
+            // El driver lee los valores al reiniciar el adaptador (la red se corta unos segundos).
+            Sys.Run("powershell", "-NoProfile -Command \"Get-NetAdapter -Physical | ? { $_.MediaType -eq '802.3' -and $_.Status -ne 'Disabled' } | Restart-NetAdapter -Confirm:$false\"");
+        }
+
         static void QosRemove()
         {
             using (var k = Sys.LM.OpenSubKey(QosKey, true))
@@ -546,6 +602,12 @@ namespace GameBoost
                 () => Sys.Dw(Sys.LM, DoKey, "DODownloadMode") == 0,
                 () => Sys.SetDw(Sys.LM, DoKey, "DODownloadMode", 0),
                 () => Sys.Del(Sys.LM, DoKey, "DODownloadMode"));
+
+            Add("nicpower", N, "Sin ahorro de energía en el adaptador de red",
+                "Desactiva Energy-Efficient Ethernet, Green Ethernet y el modo de ahorro de la tarjeta de red por cable, que la apagan a ratos y provocan microcortes y picos de ping. La red se corta unos segundos al aplicarlo.", 2, false, false,
+                NicPowerOff,
+                () => NicPower(true),
+                () => NicPower(false));
 
             Add("mouse", P, "Desactivar aceleración del mouse",
                 "Movimiento 1:1: la mira se mueve igual sin importar la velocidad de tu mano. Imprescindible para apuntar.", 3, true, false,

@@ -26,9 +26,9 @@ using WF = System.Windows.Forms;
 [assembly: AssemblyProduct("GameBoost")]
 [assembly: AssemblyCopyright("© 2026 BLAD Studios")]
 [assembly: AssemblyTrademark("GameBoost es una marca de BLAD Studios")]
-[assembly: AssemblyVersion("1.3.0.0")]
-[assembly: AssemblyFileVersion("1.3.0.0")]
-[assembly: AssemblyInformationalVersion("1.3.0")]
+[assembly: AssemblyVersion("1.3.1.0")]
+[assembly: AssemblyFileVersion("1.3.1.0")]
+[assembly: AssemblyInformationalVersion("1.3.1")]
 
 namespace GameBoost
 {
@@ -445,7 +445,7 @@ namespace GameBoost
                 }
             }
             if (aimTrainer != null) { if (name == "Aim") aimTrainer.SetLook(CL); else aimTrainer.Stop(); }
-            if (name == "Net") { StartNetLive(); if (!netAutoMeasured) { netAutoMeasured = true; MeasureRegions(); MeasureDns(); } }
+            if (name == "Net") { CheckLinkWarnings(); StartNetLive(); if (!netAutoMeasured) { netAutoMeasured = true; MeasureRegions(); MeasureDns(); } }
             else StopNetLive();
             if (name == "Clean" && Cleaner.Items.All(i => i.Size < 0)) Analyze();
             if (name == "Apps") Bg(() => { var inst = Sys.InstalledApps(); Ui(() => { installedApps = inst; BuildApps(); }); });
@@ -2545,6 +2545,30 @@ namespace GameBoost
             BuildNetTweaks();
         }
 
+        // Avisos de conexión física: cable que negocia por debajo de 1 Gbps, o Wi-Fi y cable conectados a la vez.
+        void CheckLinkWarnings()
+        {
+            var msgs = new List<string>();
+            try
+            {
+                string[] virt = { "virtual", "vpn", "tap", "hyper-v", "vmware", "virtualbox", "wintun", "wireguard", "loopback" };
+                var up = NetworkInterface.GetAllNetworkInterfaces()
+                    .Where(n => n.OperationalStatus == OperationalStatus.Up && n.GetIPProperties().GatewayAddresses.Count > 0)
+                    .Where(n => !virt.Any(v => n.Description.ToLowerInvariant().Contains(v)))
+                    .ToList();
+                var eth = up.Where(n => n.NetworkInterfaceType == NetworkInterfaceType.Ethernet || n.NetworkInterfaceType == NetworkInterfaceType.GigabitEthernet).ToList();
+                bool wifi = up.Any(n => n.NetworkInterfaceType == NetworkInterfaceType.Wireless80211);
+                foreach (var e in eth)
+                    if (e.Speed > 0 && e.Speed < 1000000000L)
+                        msgs.Add(Tf("Tu cable de red conecta a {0} Mbps, no a 1000. Casi siempre es un cable viejo o dañado (usa uno Cat 5e o Cat 6) o un puerto lento del router: pierdes velocidad y estabilidad.", e.Speed / 1000000));
+                if (eth.Count > 0 && wifi)
+                    msgs.Add(Tr("El Wi-Fi y el cable están conectados a la vez. Desconecta el Wi-Fi para que Windows no cambie de conexión en plena partida."));
+            }
+            catch { }
+            E<TextBlock>("NetWarnText").Text = string.Join("\n\n", msgs);
+            E<Border>("NetWarn").Visibility = msgs.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        }
+
         void SetNetTarget(string host)
         {
             if (host == netTarget) return;
@@ -2784,7 +2808,8 @@ namespace GameBoost
         // Activa los ajustes de red que bajan la latencia (no cambia el DNS: eso se elige arriba, midiendo).
         void OptimizeNetwork()
         {
-            var ids = new[] { "nagle", "netthrottle", "p2p", "qos" };
+            // "nicpower" va al final: reinicia el adaptador y corta la red unos segundos.
+            var ids = new[] { "nagle", "netthrottle", "p2p", "qos", "nicpower" };
             var todo = Tweaks.All.Where(t => ids.Contains(t.Id) && !t.State).ToList();
             if (todo.Count == 0) { Toast(Tr("Tu red ya está optimizada"), 0); return; }
             var btn = E<Button>("BtnNetOptimize");
