@@ -2271,7 +2271,7 @@ namespace GameBoost
                 }
                 var box = new Border { Width = 64, Height = 64, CornerRadius = new CornerRadius(10), Background = Hex("#0F0F12"), Child = cell,
                     BorderThickness = new Thickness(2), BorderBrush = CL.Style == idx ? Br("Accent") : Br("Line") };
-                var tile = new StackPanel { Margin = new Thickness(0, 0, 12, 12), Cursor = Cursors.Hand, Background = Brushes.Transparent, Width = 72 };
+                var tile = new StackPanel { Margin = new Thickness(0, 0, 8, 12), Cursor = Cursors.Hand, Background = Brushes.Transparent, Width = 84 };
                 tile.Children.Add(box);
                 tile.Children.Add(new TextBlock { Text = Tr(CrosshairVisual.StyleNames[idx]), FontSize = 11.5, Foreground = CL.Style == idx ? Br("Text") : Br("Sub"),
                     HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 6, 0, 0) });
