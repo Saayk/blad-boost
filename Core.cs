@@ -567,6 +567,12 @@ namespace GameBoost
                     Sys.SetDw(Sys.CU, GCS, "GameDVR_FSEBehavior", 0); Sys.SetDw(Sys.CU, GCS, "GameDVR_DXGIHonorFSEWindowsCompatible", 0);
                 });
 
+            Add("mpo", G, "Desactivar MPO (Multiplane Overlay)",
+                "Evita tirones, parpadeos y pantallas negras que el MPO de Windows provoca en algunas GPU con Discord, el navegador u otra ventana abierta sobre el juego. En algunas versiones de Windows 11 ya no tiene efecto. Se aplica al reiniciar.", 1, false, true,
+                () => Sys.Dw(Sys.LM, @"SOFTWARE\Microsoft\Windows\Dwm", "OverlayTestMode") == 5,
+                () => Sys.SetDw(Sys.LM, @"SOFTWARE\Microsoft\Windows\Dwm", "OverlayTestMode", 5),
+                () => Sys.Del(Sys.LM, @"SOFTWARE\Microsoft\Windows\Dwm", "OverlayTestMode"));
+
             Add("transp", G, "Desactivar transparencias",
                 "Quita el efecto de vidrio de Windows. Libera algo de GPU en equipos modestos o con gráficos integrados.", 1, false, false,
                 () => Sys.Dw(Sys.CU, @"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize", "EnableTransparency") == 0,
@@ -916,6 +922,8 @@ namespace GameBoost
     public class SysInfo
     {
         public string Cpu = "—", CpuRaw = "", CpuVendor = "", Gpu = "—", GpuVendor = "", Os = "—", Ram = "—", Display = "—", Disk = "", GpuDriver = "", FormFactor = "Sobremesa";
+        /// Marca del equipo en minúsculas (lenovo, asus, hp, msi, acer, dell, gigabyte...), para consejos específicos.
+        public string Maker = "";
         public double RamGB; public int RamMHz, RamType, Hz, MaxHz, ResW, ResH, Startup;
         public bool OnBattery, HasBattery, DualX3D, IntelHybrid, DedicatedGpu, HybridGraphics, HagsSupported, IsHdd;
         public DateTime? DriverDate;
@@ -934,6 +942,18 @@ namespace GameBoost
                 s.IntelHybrid = Regex.IsMatch(raw, @"i[3579]-1[2-4]\d{2,3}|Core\(TM\) Ultra|Core Ultra", I);
                 string cpu = Regex.Replace(raw, @"\((R|TM)\)|CPU|Processor|\d+-Core|with Radeon.*|@.*", "", I);
                 s.Cpu = Regex.Replace(cpu, @"\s+", " ").Trim();
+            }
+            catch { }
+            try
+            {
+                using (var q = new ManagementObjectSearcher("SELECT Manufacturer FROM Win32_ComputerSystem"))
+                    foreach (ManagementObject o in q.Get())
+                    {
+                        string m = (Convert.ToString(o["Manufacturer"]) ?? "").ToLowerInvariant();
+                        s.Maker = m.Contains("lenovo") ? "lenovo" : m.Contains("asus") ? "asus" : m.Contains("hp") || m.Contains("hewlett") ? "hp"
+                                : m.Contains("micro-star") || m.Contains("msi") ? "msi" : m.Contains("acer") ? "acer" : m.Contains("alienware") || m.Contains("dell") ? "dell"
+                                : m.Contains("gigabyte") || m.Contains("aorus") ? "gigabyte" : m.Contains("razer") ? "razer" : m.Contains("samsung") ? "samsung" : "";
+                    }
             }
             catch { }
             try

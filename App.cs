@@ -1767,11 +1767,26 @@ namespace GameBoost
                     mine.Add(new[] { "", Tf("Tu {0}", sys.Cpu), Tr("Mantén el plan Equilibrado, la Game Bar y los drivers de chipset de AMD al día: así los juegos usan el CCD con 3D V-Cache.") });
                 if (sys.MaxHz > 60)
                     mine.Add(new[] { "", Tf("Pantalla de {0} Hz", sys.MaxHz), (sys.Hz < sys.MaxHz ? Tf("Ahora está a {0} Hz: súbela a {1} Hz en Configuración > Pantalla > Pantalla avanzada.", sys.Hz, sys.MaxHz) + " " : "") +
-                        Tf("Con G-Sync/FreeSync limita los FPS a {0}; sin sincronización, déjalos sin límite.", sys.MaxHz - 3) + (sys.HasBattery ? "" : " " + Tr("Usa cable DisplayPort o HDMI 2.0+.")) });
+                        Tf("Para FPS estables limita a {0} FPS (en el juego o en el panel de NVIDIA/AMD) con G-Sync/FreeSync activado. Si tu PC no aguanta siempre {1}, pon un tope que sí aguante: un frametime parejo se nota más que FPS altos que suben y bajan.", sys.MaxHz - 3, sys.MaxHz) + (sys.HasBattery ? "" : " " + Tr("Usa cable DisplayPort o HDMI 2.0+.")) });
                 if (sys.RamGB > 0 && sys.RamGB < 16)
                     mine.Add(new[] { "", Tf("{0} GB de RAM", sys.RamGB), Tr("Cierra el navegador antes de jugar: Chrome puede ocupar 1-3 GB. El Modo Juego ya cierra las apps en segundo plano.") });
                 if (sys.HasBattery)
                     mine.Add(new[] { "", Tr("Portátil"), Tr("Juega enchufado y sobre una superficie dura o una base con ventilación: el calor es lo que más rendimiento le quita a un portátil.") + (sys.HybridGraphics ? " " + Tr("Si tu marca tiene modo 'GPU dedicada / MUX', actívalo para unos FPS extra.") : "") });
+                if (sys.HasBattery)
+                {
+                    // El modo de rendimiento del fabricante sube los límites de potencia de CPU y GPU: es lo que más estabiliza los FPS en un portátil.
+                    string how = sys.Maker == "lenovo" ? Tr("Pulsa Fn+Q hasta el modo Rendimiento (luz roja o blanca) o elígelo en Lenovo Vantage / Legion Space.")
+                        : sys.Maker == "asus" ? Tr("Elige el modo Turbo en Armoury Crate (Fn+F5 cambia de modo).")
+                        : sys.Maker == "hp" ? Tr("Elige el modo Rendimiento en OMEN Gaming Hub o HP Command Center.")
+                        : sys.Maker == "msi" ? Tr("Elige Extreme Performance en MSI Center (Fn+F7 cambia de modo).")
+                        : sys.Maker == "acer" ? Tr("Elige el modo Turbo o Rendimiento en NitroSense o PredatorSense.")
+                        : sys.Maker == "dell" ? Tr("Elige el modo Rendimiento en Alienware Command Center o Dell Power Manager.")
+                        : sys.Maker == "gigabyte" ? Tr("Elige el modo Rendimiento en el Control Center de Gigabyte/AORUS.")
+                        : Tr("Busca el modo Rendimiento o Turbo en la app de tu fabricante.");
+                    string brand = sys.Maker == "" ? Tr("tu portátil") : sys.Maker == "hp" || sys.Maker == "msi" ? sys.Maker.ToUpperInvariant() : sys.Maker.Substring(0, 1).ToUpperInvariant() + sys.Maker.Substring(1);
+                    mine.Add(new[] { "\uE945", Tf("Modo rendimiento de {0}", brand),
+                        how + " " + Tr("Enchufado, sube los límites de potencia de la CPU y la GPU: los FPS dejan de subir y bajar. En modo Equilibrado o Silencioso el portátil se frena para no calentarse.") });
+                }
             }
             if (mine.Count > 0) AddTipSection(list, Tr("PARA TU EQUIPO"), mine);
 
