@@ -7,7 +7,7 @@ $ErrorActionPreference = 'Stop'
 $dir = $PSScriptRoot
 $dist = Join-Path $dir 'dist'
 New-Item -ItemType Directory -Force $dist | Out-Null
-$version = '1.3.1'
+$version = '1.4.0'
 
 # ---------- icono (PNG dentro de ICO, 256 px) ----------
 if (-not (Test-Path "$dir\app.ico")) {

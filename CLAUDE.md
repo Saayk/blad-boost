@@ -45,7 +45,7 @@ La app lee `version.json` de `main`; si la versión es mayor que la instalada, d
 El tag de la release es `v` + ese número (ej. `v1.0.1`) y el instalador debe llamarse exactamente `GameBoost_Setup.exe`.
 
 ## Estado actual
-- Versión **1.3.1** (ajuste de ahorro de energía del adaptador de red y aviso de cable a 100 Mbps; la 1.3.0 trajo el diseño rojo con animaciones, menú por secciones, Red y ping, entrenador con arma y macros renovadas; la 1.2.x añadió puntería y macros, la 1.1.0 el Crosshair), publicada como release `v1.3.1`. El instalador no está firmado: Smart App Control puede bloquear la autoactualización. El workflow de Actions sigue fallando (facturación): las releases se publican a mano con `publicar-release.ps1` en Windows, o con `csc.exe` + `gh release create` si no hay PowerShell.
+- Versión **1.4.0** (seis formas de crosshair nuevas y diez presets, consejos para FPS estables con modo rendimiento por marca y ajuste para desactivar MPO; la 1.3.1 trajo el ahorro de energía del adaptador de red y el aviso de cable a 100 Mbps, la 1.3.0 trajo el diseño rojo con animaciones, menú por secciones, Red y ping, entrenador con arma y macros renovadas; la 1.2.x añadió puntería y macros, la 1.1.0 el Crosshair), publicada como release `v1.4.0`. El instalador no está firmado: Smart App Control puede bloquear la autoactualización. El workflow de Actions sigue fallando (facturación): las releases se publican a mano con `publicar-release.ps1` en Windows, o con `csc.exe` + `gh release create` si no hay PowerShell.
 
 ## Comandos útiles (en `.claude/commands/`)
 - `/sincronizar` — trae y revisa lo último del repo.

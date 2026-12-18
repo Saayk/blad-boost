@@ -5,7 +5,7 @@
 **Más FPS, menos tirones. Un optimizador de PC para jugadores, hecho por BLAD Studios.**
 
 ![Plataforma](https://img.shields.io/badge/plataforma-Windows%2010%2F11-0078D6?logo=windows&logoColor=white)
-![Versión](https://img.shields.io/badge/versi%C3%B3n-1.3.1-brightgreen)
+![Versión](https://img.shields.io/badge/versi%C3%B3n-1.4.0-brightgreen)
 ![Lenguaje](https://img.shields.io/badge/C%23-WPF-512BD4?logo=dotnet&logoColor=white)
 ![Licencia](https://img.shields.io/badge/licencia-MIT-blue)
 
@@ -31,7 +31,7 @@ Pensada para quien quiere mejor rendimiento sin pasar horas en foros y guías de
 | 🛠️ | **Optimizar** | Ajustes del sistema según tu hardware (Intel híbrido, Ryzen X3D, portátil, gráficos integrados o dedicados…). |
 | 🌐 | **Red y ping** | Ping en vivo con gráfica, jitter y pérdida; latencia a centros de datos por región; comparativa de DNS con cambio en un clic; prioridad QoS para juegos y sin subidas P2P de Windows Update. |
 | 🧹 | **Limpieza** | Borra temporales y volcados de errores, limpia la caché DNS y revisa el espacio de tu disco. |
-| 🎯 | **Crosshair** | Punto de mira superpuesto sobre tu pantalla y tus juegos (también en pantalla completa): 10 formas (con imagen propia), colores, contorno, brillo, presets, imagen propia, atajo de teclado y códigos para compartir. |
+| 🎯 | **Crosshair** | Punto de mira superpuesto sobre tu pantalla y tus juegos (también en pantalla completa): 16 formas (con imagen propia), colores, contorno, brillo, presets, imagen propia, atajo de teclado y códigos para compartir. |
 | 🖱️ | **Puntería** | Entrenador de puntería con Flicks, Gridshot, Tracking y Reacción; usa tu crosshair como cursor y guarda tus marcas. |
 | ⌨️ | **Macros** | Un atajo escribe texto (con fecha, hora o portapapeles), pulsa teclas, espera o abre programas. Para Word, correo y apps; se pausan durante los juegos. |
 | 📊 | **Benchmark** | Mide el rendimiento de tu PC (≈15 s) y guarda un historial para comparar antes y después. |

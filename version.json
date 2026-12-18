@@ -1,5 +1,5 @@
 ﻿{
     "url":  "https://github.com/Saayk/blad-boost/releases/latest/download/GameBoost_Setup.exe",
-    "version":  "1.3.1",
-    "notes":  "Red y ping: nuevo ajuste para quitar el ahorro de energia del adaptador de red (menos microcortes y picos de ping) y aviso cuando el cable conecta a 100 Mbps o el Wi-Fi esta conectado a la vez."
+    "version":  "1.4.0",
+    "notes":  "Crosshair: seis formas nuevas (cruz y circulo, triangulo, cuatro puntos, militar, circulo partido y horizontal) y diez presets. Consejos para FPS estables a 144 Hz con el modo rendimiento de tu portatil y nuevo ajuste para desactivar MPO."
 }
