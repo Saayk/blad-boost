@@ -122,7 +122,17 @@ namespace GameBoost
             P("Diamante neón", l => { l.Style = 5; l.Color = "#B6FF00"; l.Size = 9; l.Thickness = 2; l.Glow = true; l.Dot = false; }),
             P("Esquinas blancas", l => { l.Style = 8; l.Color = "#FFFFFF"; l.Size = 14; l.Thickness = 2; l.Dot = true; l.DotSize = 2; }),
             P("Chevron naranja", l => { l.Style = 7; l.Color = "#FF9F1C"; l.Size = 10; l.Thickness = 3; l.Gap = 2; l.Dot = false; }),
-            P("Francotirador", l => { l.Style = 0; l.Color = "#FFFFFF"; l.Size = 60; l.Thickness = 1; l.Gap = 8; l.Dot = true; l.DotSize = 2; l.Outline = false; l.Opacity = 85; })
+            P("Francotirador", l => { l.Style = 0; l.Color = "#FFFFFF"; l.Size = 60; l.Thickness = 1; l.Gap = 8; l.Dot = true; l.DotSize = 2; l.Outline = false; l.Opacity = 85; }),
+            P("Mira de escopeta", l => { l.Style = 10; l.Color = "#FFFFFF"; l.Size = 8; l.Thickness = 1; l.Gap = 6; l.Dot = true; l.DotSize = 2; }),
+            P("Militar verde", l => { l.Style = 13; l.Color = "#00FF66"; l.Size = 10; l.Thickness = 2; l.Gap = 4; l.Dot = false; }),
+            P("Anillo partido rojo", l => { l.Style = 14; l.Color = "#FF3B3B"; l.Size = 12; l.Thickness = 2; l.Gap = 6; l.Dot = true; l.DotSize = 2; }),
+            P("Cuatro puntos cian", l => { l.Style = 12; l.Color = "#00E5FF"; l.Size = 8; l.Thickness = 2; l.Gap = 3; l.Dot = true; l.DotSize = 2; }),
+            P("Triángulo ámbar", l => { l.Style = 11; l.Color = "#FFE600"; l.Size = 9; l.Thickness = 2; l.Dot = true; l.DotSize = 2; }),
+            P("Horizontal blanco", l => { l.Style = 15; l.Color = "#FFFFFF"; l.Size = 9; l.Thickness = 2; l.Gap = 5; l.Dot = true; l.DotSize = 2; }),
+            P("Mini cruz rosa", l => { l.Style = 0; l.Color = "#FF2BD6"; l.Size = 4; l.Thickness = 2; l.Gap = 2; l.Dot = false; }),
+            P("Amarillo contraste", l => { l.Style = 0; l.Color = "#FFE600"; l.Size = 6; l.Thickness = 2; l.Gap = 3; l.Dot = true; l.DotSize = 2; l.Outline = true; l.OutlineWidth = 1; }),
+            P("Punto con brillo", l => { l.Style = 4; l.Dot = true; l.DotSize = 5; l.DotColor = "#00E5FF"; l.DotOwnColor = true; l.Glow = true; }),
+            P("Cuadrado morado", l => { l.Style = 6; l.Color = "#A855F7"; l.Size = 7; l.Thickness = 2; l.Dot = true; l.DotSize = 2; })
         };
     }
 
@@ -131,7 +141,10 @@ namespace GameBoost
     class CrosshairVisual : FrameworkElement
     {
         public static readonly string[] StyleNames =
-            { "Cruz", "Cruz en T", "Aspa", "Círculo", "Punto", "Diamante", "Cuadrado", "Chevron", "Esquinas", "Imagen" };
+            { "Cruz", "Cruz en T", "Aspa", "Círculo", "Punto", "Diamante", "Cuadrado", "Chevron", "Esquinas", "Imagen",
+              "Cruz y círculo", "Triángulo", "Cuatro puntos", "Militar", "Círculo partido", "Horizontal" };
+        // Los estilos nuevos van al final para que los crosshair.json y códigos guardados sigan valiendo; aquí se ordenan para el selector (Imagen la última).
+        public static readonly int[] StyleOrder = { 0, 1, 2, 10, 13, 15, 3, 14, 4, 12, 5, 6, 11, 7, 8, 9 };
         public static readonly string[] Palette =
             { "#00FF66", "#00E5FF", "#3B82F6", "#A855F7", "#FF2BD6", "#FF3B3B", "#FF9F1C", "#FFE600", "#B6FF00", "#FFFFFF" };
 
@@ -261,6 +274,64 @@ namespace GameBoost
                         }
                     break;
                 }
+                case 10: // cruz con círculo: los brazos llegan al aro
+                    R(dc, b, cx + g, cy - ht, L, t, inf);
+                    R(dc, b, cx - g - L, cy - ht, L, t, inf);
+                    R(dc, b, cx - ht, cy + g, t, L, inf);
+                    R(dc, b, cx - ht, cy - g - L, t, L, inf);
+                    dc.DrawEllipse(null, P(b, t + 2 * inf, PenLineCap.Flat), new Point(cx, cy), g + L, g + L);
+                    break;
+                case 11: // triángulo con el vértice arriba
+                {
+                    var sg = new StreamGeometry();
+                    using (var c = sg.Open())
+                    {
+                        double s = L * 0.866; // cos 30°
+                        c.BeginFigure(new Point(cx, cy - L), false, true);
+                        c.LineTo(new Point(cx + s, cy + L / 2), true, false);
+                        c.LineTo(new Point(cx - s, cy + L / 2), true, false);
+                    }
+                    sg.Freeze();
+                    dc.DrawGeometry(null, P(b, t + 2 * inf, PenLineCap.Flat), sg);
+                    break;
+                }
+                case 12: // cuatro puntos
+                {
+                    double n = Math.Max(2, t + 1), h = Math.Floor(n / 2), d = g + Math.Round(L / 2);
+                    R(dc, b, cx + d - h, cy - h, n, n, inf);
+                    R(dc, b, cx - d - h, cy - h, n, n, inf);
+                    R(dc, b, cx - h, cy + d - h, n, n, inf);
+                    R(dc, b, cx - h, cy - d - h, n, n, inf);
+                    break;
+                }
+                case 13: // mira militar: cruz con remates perpendiculares al final de cada brazo
+                {
+                    double tk = Math.Max(3, Math.Round(L * 0.4)), htk = Math.Floor(tk / 2);
+                    R(dc, b, cx + g, cy - ht, L, t, inf); R(dc, b, cx + g + L - t, cy - htk, t, tk, inf);
+                    R(dc, b, cx - g - L, cy - ht, L, t, inf); R(dc, b, cx - g - L, cy - htk, t, tk, inf);
+                    R(dc, b, cx - ht, cy + g, t, L, inf); R(dc, b, cx - htk, cy + g + L - t, tk, t, inf);
+                    R(dc, b, cx - ht, cy - g - L, t, L, inf); R(dc, b, cx - htk, cy - g - L, tk, t, inf);
+                    break;
+                }
+                case 14: // círculo partido: cuatro arcos con huecos arriba, abajo y a los lados (el hueco crece con la separación)
+                {
+                    double half = Math.Min(35, 8 + g * 2) * Math.PI / 180, r = L;
+                    var sg = new StreamGeometry();
+                    using (var c = sg.Open())
+                        for (int q = 0; q < 4; q++)
+                        {
+                            double a0 = q * Math.PI / 2 + half, a1 = (q + 1) * Math.PI / 2 - half;
+                            c.BeginFigure(new Point(cx + r * Math.Cos(a0), cy + r * Math.Sin(a0)), false, false);
+                            c.ArcTo(new Point(cx + r * Math.Cos(a1), cy + r * Math.Sin(a1)), new Size(r, r), 0, false, SweepDirection.Clockwise, true, false);
+                        }
+                    sg.Freeze();
+                    dc.DrawGeometry(null, P(b, t + 2 * inf, PenLineCap.Flat), sg);
+                    break;
+                }
+                case 15: // solo horizontal
+                    R(dc, b, cx + g, cy - ht, L, t, inf);
+                    R(dc, b, cx - g - L, cy - ht, L, t, inf);
+                    break;
             }
             if (l.Dot || l.Style == 4)
             {

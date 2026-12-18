@@ -2257,7 +2257,7 @@ namespace GameBoost
         {
             var wp = E<WrapPanel>("CrossStyles");
             wp.Children.Clear();
-            for (int i = 0; i < CrosshairVisual.StyleNames.Length; i++)
+            foreach (int i in CrosshairVisual.StyleOrder)
             {
                 int idx = i;
                 var cell = new Grid { Width = 64, Height = 64 };
